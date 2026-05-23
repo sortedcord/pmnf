@@ -18,7 +18,9 @@ const mapFeedVideo = (video: BaseVideoEntity, users: UserEntity[]): FeedVideo =>
         createdAt: video.createdAt,
         uploader: toPublicUser(uploader),
         videoTracks: video.videoTracks,
-        audioTracks: video.audioTracks
+        audioTracks: video.audioTracks,
+        thumbnailUrl: video.thumbnailUrl,
+        durationSeconds: video.durationSeconds
     };
 };
 
@@ -61,6 +63,8 @@ export const createVideo = async (input: {
     metadata: JsonObject;
     videoTracks: MediaTrack[];
     audioTracks: MediaTrack[];
+    thumbnailUrl?: string;
+    durationSeconds?: number;
 }): Promise<BaseVideoEntity> => {
     const normalizedType = getMetadataTypeById(input.metadataType).type;
     const now = new Date().toISOString();
@@ -73,6 +77,8 @@ export const createVideo = async (input: {
         metadata: input.metadata,
         videoTracks: input.videoTracks,
         audioTracks: input.audioTracks,
+        thumbnailUrl: input.thumbnailUrl,
+        durationSeconds: input.durationSeconds,
         createdAt: now,
         updatedAt: now
     };

@@ -37,6 +37,23 @@
     .grid {
         display: grid;
         gap: 1rem;
+        grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+        align-items: start;
+    }
+    @media (min-width: 1100px) {
+        .grid {
+            grid-template-columns: repeat(4, 1fr);
+        }
+    }
+    @media (min-width: 800px) and (max-width: 1099px) {
+        .grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+    @media (min-width: 560px) and (max-width: 799px) {
+        .grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
     }
     .empty {
         border: 1px dashed #334155;

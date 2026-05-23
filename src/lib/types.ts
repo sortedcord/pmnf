@@ -25,6 +25,8 @@ export interface BaseVideoEntity {
     metadata: JsonObject;
     videoTracks: MediaTrack[];
     audioTracks: MediaTrack[];
+    thumbnailUrl?: string;
+    durationSeconds?: number;
     createdAt: string;
     updatedAt: string;
 }
@@ -59,6 +61,8 @@ export interface FeedVideo {
     uploader: PublicUser;
     videoTracks: MediaTrack[];
     audioTracks: MediaTrack[];
+    thumbnailUrl?: string;
+    durationSeconds?: number;
 }
 
 export interface MetadataFieldConfig {

@@ -18,3 +18,17 @@ export const saveUploadFile = async (file: File, kind: TrackKind): Promise<{ url
         filename
     };
 };
+
+export const saveThumbnailFile = async (file: File): Promise<{ url: string; filename: string }> => {
+    const extension = extname(file.name) || '.jpg';
+    const filename = `${randomUUID()}${extension}`;
+    const targetDir = join(STATIC_UPLOAD_ROOT, 'thumbnails');
+    await mkdir(targetDir, { recursive: true });
+    const targetPath = join(targetDir, filename);
+    const bytes = Buffer.from(await file.arrayBuffer());
+    await writeFile(targetPath, bytes);
+    return {
+        url: `/uploads/thumbnails/${filename}`,
+        filename
+    };
+};

@@ -1,6 +1,6 @@
 import { json } from '@sveltejs/kit';
 import { getMetadataTypeById } from '$lib/metadata/registry';
-import { saveUploadFile } from '$lib/server/storage';
+import { saveUploadFile, saveThumbnailFile } from '$lib/server/storage';
 import { buildTrack, createVideo, listFeedVideos } from '$lib/server/videos';
 import type { JsonObject, MediaTrack } from '$lib/types';
 
@@ -81,6 +81,24 @@ export const POST = async ({ request, locals }) => {
     const videoTracks = await normalizeTracks(videoFiles, 'video', 'Video Track');
     const audioTracks = await normalizeTracks(audioFiles, 'audio', 'Audio Track');
 
+    // handle optional thumbnail upload
+    const thumbEntry = formData.get('thumbnail');
+    let thumbnailUrl: string | undefined = undefined;
+    if (thumbEntry instanceof File && thumbEntry.size > 0) {
+        const saved = await saveThumbnailFile(thumbEntry);
+        thumbnailUrl = saved.url;
+    }
+
+    // optional duration (seconds)
+    const rawDuration = formData.get('durationSeconds');
+    let durationSeconds: number | undefined = undefined;
+    if (typeof rawDuration === 'string' && rawDuration.trim() !== '') {
+        const parsed = Number(rawDuration);
+        if (!Number.isNaN(parsed) && Number.isFinite(parsed) && parsed >= 0) {
+            durationSeconds = Math.floor(parsed);
+        }
+    }
+
     const entity = await createVideo({
         title,
         description,
@@ -88,7 +106,9 @@ export const POST = async ({ request, locals }) => {
         metadataType,
         metadata,
         videoTracks,
-        audioTracks
+        audioTracks,
+        thumbnailUrl,
+        durationSeconds
     });
 
     return json({ id: entity.id }, { status: 201 });

@@ -21,3 +21,9 @@ Thumbs.db
 # Vite
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
+
+data/db.json
+
+static/captions/*
+static/uploads/audio/*
+static/uploads/video/*

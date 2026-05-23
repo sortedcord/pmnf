@@ -1,6 +1,7 @@
 <script lang="ts">
     import { getMetadataTypeById } from "$lib/metadata/registry";
     import type { FeedVideo } from "$lib/types";
+    import { formatDuration } from "$lib/utils/format";
 
     let { video }: { video: FeedVideo } = $props();
     const metadataConfig = $derived(getMetadataTypeById(video.metadataType));
@@ -8,60 +9,90 @@
 
 <article class="video-card">
     <a href={`/videos/${video.id}`} class="card-link">
-        <div class="thumb">{video.videoTracks[0]?.label ?? "Video"}</div>
-        <div class="content">
-            <p class="type">{metadataConfig.displayName}</p>
-            <h3>{video.title}</h3>
-            <p>{video.description || "No description yet."}</p>
-            <small>By {video.uploader.name}</small>
+        <div class="thumb-wrap">
+            <div
+                class="thumb"
+                style="background-image: url('{video.thumbnailUrl ??
+                    video.videoTracks[0]?.url}')"
+            >
+                {#if video.durationSeconds}
+                    <div class="duration">
+                        {formatDuration(video.durationSeconds)}
+                    </div>
+                {/if}
+            </div>
+        </div>
+
+        <div class="meta-row">
+            <img class="avatar" src="/favicon.svg" alt="uploader" />
+            <div class="meta-text">
+                <h3 class="title">{video.title}</h3>
+                <div class="sub">
+                    {video.uploader.name} • {metadataConfig.displayName}
+                </div>
+            </div>
         </div>
     </a>
 </article>
 
 <style>
     .video-card {
-        border: 1px solid #2b2f3a;
-        border-radius: 14px;
-        overflow: hidden;
-        background: #171a21;
+        background: transparent;
     }
     .card-link {
-        display: grid;
-        grid-template-columns: 170px 1fr;
         color: inherit;
         text-decoration: none;
+        display: block;
+    }
+
+    .thumb-wrap {
+        position: relative;
+        width: 100%;
+        padding-top: 56.25%;
+        border-radius: 8px;
+        overflow: hidden;
+        background: #000;
     }
     .thumb {
-        display: grid;
-        place-items: center;
-        background: linear-gradient(135deg, #4f46e5, #0ea5e9);
-        font-weight: 700;
-        min-height: 120px;
+        position: absolute;
+        inset: 0;
+        background-size: cover;
+        background-position: center;
     }
-    .content {
-        padding: 0.9rem 1rem;
+    .duration {
+        position: absolute;
+        right: 6px;
+        bottom: 6px;
+        background: rgba(0, 0, 0, 0.7);
+        color: #fff;
+        padding: 4px 6px;
+        border-radius: 4px;
+        font-size: 0.8rem;
+    }
+
+    .meta-row {
+        display: flex;
+        gap: 0.75rem;
+        margin-top: 0.6rem;
+        align-items: flex-start;
+    }
+    .avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+    .meta-text {
         display: flex;
         flex-direction: column;
-        gap: 0.4rem;
     }
-    .type {
+    .title {
         margin: 0;
-        font-size: 0.75rem;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: #93c5fd;
+        font-size: 0.95rem;
     }
-    h3,
-    p,
-    small {
-        margin: 0;
-    }
-    p {
-        color: #c6d0e3;
-    }
-    @media (max-width: 720px) {
-        .card-link {
-            grid-template-columns: 1fr;
-        }
+    .sub {
+        color: #94a3b8;
+        font-size: 0.85rem;
+        margin-top: 6px;
     }
 </style>

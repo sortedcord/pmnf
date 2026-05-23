@@ -10,6 +10,7 @@
     let metadataText = $state(
         JSON.stringify(metadataTypes[0].defaultMetadataTemplate, null, 2),
     );
+    let durationSeconds = $state<number | null>(null);
     let error = $state("");
     let loading = $state(false);
 
@@ -43,6 +44,8 @@
         formData.set("title", title);
         formData.set("description", description);
         formData.set("metadata", JSON.stringify(parsedMetadata));
+        if (durationSeconds !== null)
+            formData.set("durationSeconds", String(durationSeconds));
 
         const response = await fetch("/api/videos", {
             method: "POST",
